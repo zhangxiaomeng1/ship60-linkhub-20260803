@@ -1,0 +1,47 @@
+name: ship60-linkhub
+
+services:
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      DATABASE_PATH: ${DATABASE_PATH:-/app/data/linkhub.db}
+      PORT: 3000
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - linkhub-data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  public-tests:
+    image: node:22-alpine
+    profiles: ["test"]
+    working_dir: /tests
+    volumes:
+      - ./tests/public:/tests:ro
+    command: ["node", "run.mjs", "http://api:3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  linkhub-data:

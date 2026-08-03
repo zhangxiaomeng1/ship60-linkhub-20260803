@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+dist/
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+.ship60/
+
