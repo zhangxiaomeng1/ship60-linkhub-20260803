@@ -8,3 +8,7 @@ data/
 .env
 .ship60/
 
+tests/e2e-report.html
+tests/e2e-score.mjs
+tests/e2e-screenshots/
+tests/e2e-video/
